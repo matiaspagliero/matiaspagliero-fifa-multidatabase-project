@@ -1,0 +1,6 @@
+flask
+psycopg2-binary
+pymongo
+cassandra-driver
+neo4j
+redis

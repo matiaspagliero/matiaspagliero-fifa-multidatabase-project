@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFA Mundial — DB2 UADE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+  /* ── Reset & variables ─────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy:    #0a1628;
+    --navy2:   #112240;
+    --navy3:   #1a3060;
+    --blue:    #0066cc;
+    --blue2:   #0052a3;
+    --sky:     #4da6ff;
+    --white:   #ffffff;
+    --off:     #e8edf5;
+    --muted:   #8a9bb5;
+    --gold:    #f5a623;
+    --green:   #00c853;
+    --red:     #e53935;
+    --yellow:  #fdd835;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body:    'Barlow', sans-serif;
+    --font-cond:    'Barlow Condensed', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── Navbar ────────────────────────────────────────────── */
+  .navbar {
+    background: var(--navy);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .navbar-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: flex; align-items: center; gap: 0;
+    padding: 0 24px; height: 56px;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 28px; letter-spacing: 2px;
+    color: var(--white); text-decoration: none;
+    margin-right: 40px; flex-shrink: 0;
+  }
+  .nav-logo span { color: var(--sky); }
+  .nav-tabs {
+    display: flex; align-items: center; gap: 2px;
+    list-style: none; flex: 1;
+  }
+  .nav-tabs li a {
+    display: block; padding: 0 14px; height: 56px;
+    line-height: 56px;
+    font-family: var(--font-cond); font-size: 13px;
+    font-weight: 600; letter-spacing: 0.8px;
+    text-transform: uppercase; color: var(--muted);
+    text-decoration: none; transition: color .2s;
+    cursor: pointer;
+  }
+  .nav-tabs li a:hover, .nav-tabs li a.active {
+    color: var(--white);
+  }
+  .nav-tabs li a.active {
+    border-bottom: 2px solid var(--sky);
+  }
+  .nav-badge {
+    background: var(--blue);
+    color: var(--white);
+    font-family: var(--font-cond);
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    padding: 2px 8px; border-radius: 2px;
+    margin-left: auto; flex-shrink: 0;
+  }
+
+  /* ── Hero ──────────────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, var(--navy2) 0%, var(--navy3) 60%, #0d3870 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 48px 24px 40px;
+    position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 70% 50%, rgba(0,102,204,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-inner {
+    max-width: 1400px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr auto;
+    align-items: center; gap: 40px; position: relative;
+  }
+  .hero-eyebrow {
+    font-family: var(--font-cond); font-size: 12px;
+    font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--sky);
+    margin-bottom: 10px;
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 6vw, 80px);
+    line-height: 0.9; letter-spacing: 2px;
+    color: var(--white); margin-bottom: 14px;
+  }
+  .hero-sub {
+    font-size: 15px; color: var(--muted);
+    max-width: 480px; line-height: 1.6;
+    font-weight: 300;
+  }
+  .hero-stats {
+    display: flex; gap: 32px; margin-top: 32px;
+  }
+  .hero-stat-val {
+    font-family: var(--font-display); font-size: 40px;
+    color: var(--white); line-height: 1;
+  }
+  .hero-stat-lbl {
+    font-family: var(--font-cond); font-size: 11px;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--muted); margin-top: 4px;
+  }
+  .hero-db-pills {
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .db-pill {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 4px; padding: 8px 16px;
+    font-family: var(--font-cond); font-size: 13px;
+    font-weight: 600; letter-spacing: 0.5px;
+    color: var(--off); white-space: nowrap;
+  }
+  .db-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    box-shadow: 0 0 6px currentColor;
+  }
+  .dot-pg    { background: #336699; color: #336699; }
+  .dot-mongo { background: var(--green); color: var(--green); }
+  .dot-cass  { background: #1287a8; color: #1287a8; }
+  .dot-neo   { background: var(--sky); color: var(--sky); }
+  .dot-redis { background: var(--red); color: var(--red); }
+
+  /* ── Main layout ───────────────────────────────────────── */
+  .main { max-width: 1400px; margin: 0 auto; padding: 0 24px 60px; }
+
+  /* ── Section ───────────────────────────────────────────── */
+  .section {
+    display: none; padding-top: 40px;
+    animation: fadeUp .35s ease both;
+  }
+  .section.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── Section header ────────────────────────────────────── */
+  .section-header { margin-bottom: 28px; }
+  .section-eyebrow {
+    font-family: var(--font-cond); font-size: 11px;
+    font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .section-eyebrow::after {
+    content: ''; flex: 1; height: 1px;
+    background: rgba(255,255,255,0.08);
+  }
+  .section-title {
+    font-family: var(--font-display); font-size: 38px;
+    letter-spacing: 1px; line-height: 1;
+    color: var(--white); margin-bottom: 6px;
+  }
+  .section-desc {
+    color: var(--muted); font-size: 14px; font-weight: 300;
+    font-style: italic;
+  }
+  .tag-mongo  { color: var(--green); }
+  .tag-neo4j  { color: var(--sky); }
+  .tag-cass   { color: #1287a8; }
+  .tag-pg     { color: #6699cc; }
+  .tag-redis  { color: var(--red); }
+
+  /* ── Card ──────────────────────────────────────────────── */
+  .card {
+    background: var(--navy2);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px; overflow: hidden;
+  }
+  .card-header {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-family: var(--font-cond); font-size: 13px;
+    font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .card-body { padding: 20px; }
+
+  /* ── Two-col layout ────────────────────────────────────── */
+  .two-col {
+    display: grid; grid-template-columns: 380px 1fr; gap: 20px;
+    align-items: start;
+  }
+  .two-col-wide {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+    align-items: start;
+  }
+
+  /* ── Table ─────────────────────────────────────────────── */
+  .data-table {
+    width: 100%; border-collapse: collapse;
+    font-family: var(--font-cond); font-size: 14px;
+  }
+  .data-table thead th {
+    padding: 10px 14px; text-align: left;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .data-table tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background .15s;
+  }
+  .data-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+  .data-table tbody td {
+    padding: 11px 14px; color: var(--off);
+  }
+  .data-table tbody tr:first-child td { color: var(--white); font-weight: 600; }
+  .rank {
+    font-family: var(--font-display); font-size: 18px;
+    color: var(--muted); width: 32px;
+  }
+  .rank-1 { color: var(--gold); }
+  .rank-2 { color: #c0c0c0; }
+  .rank-3 { color: #cd7f32; }
+  .num-cell {
+    font-family: var(--font-display); font-size: 22px;
+    color: var(--sky); text-align: right;
+  }
+
+  /* ── Bar inline ────────────────────────────────────────── */
+  .bar-wrap { display: flex; align-items: center; gap: 10px; }
+  .bar-track {
+    flex: 1; height: 4px; background: rgba(255,255,255,0.07);
+    border-radius: 2px; overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 2px;
+    background: var(--sky);
+    transition: width .6s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ── Controls ──────────────────────────────────────────── */
+  .controls {
+    display: flex; gap: 12px; align-items: center;
+    margin-bottom: 20px; flex-wrap: wrap;
+  }
+  .ctrl-label {
+    font-family: var(--font-cond); font-size: 12px;
+    font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .ctrl-select {
+    background: var(--navy2); color: var(--white);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 4px; padding: 8px 14px;
+    font-family: var(--font-cond); font-size: 14px;
+    font-weight: 600; cursor: pointer; outline: none;
+    transition: border-color .2s;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238a9bb5' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+    padding-right: 30px;
+  }
+  .ctrl-select:focus { border-color: var(--sky); }
+  .ctrl-toggle {
+    display: flex; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 4px; overflow: hidden;
+  }
+  .ctrl-toggle button {
+    padding: 8px 18px; background: none; border: none;
+    color: var(--muted); font-family: var(--font-cond);
+    font-size: 13px; font-weight: 700; letter-spacing: 0.5px;
+    cursor: pointer; transition: all .2s;
+  }
+  .ctrl-toggle button.active {
+    background: var(--blue); color: var(--white);
+  }
+  .ctrl-number {
+    background: var(--navy2); color: var(--white);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 4px; padding: 8px 12px; width: 70px;
+    font-family: var(--font-display); font-size: 18px;
+    text-align: center; outline: none;
+    transition: border-color .2s;
+  }
+  .ctrl-number:focus { border-color: var(--sky); }
+
+  /* ── Chart canvas ──────────────────────────────────────── */
+  .chart-wrap { position: relative; width: 100%; }
+
+  /* ── Loading ───────────────────────────────────────────── */
+  .loading {
+    display: flex; align-items: center; justify-content: center;
+    padding: 60px; gap: 12px;
+    font-family: var(--font-cond); font-size: 14px;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--muted);
+  }
+  .spinner {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.1);
+    border-top-color: var(--sky);
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Metric big ────────────────────────────────────────── */
+  .metric-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-bottom: 24px;
+  }
+  .metric-box {
+    background: var(--navy2); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px; padding: 18px 20px;
+  }
+  .metric-val {
+    font-family: var(--font-display); font-size: 36px; color: var(--white);
+    line-height: 1;
+  }
+  .metric-lbl {
+    font-family: var(--font-cond); font-size: 11px;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--muted); margin-top: 6px;
+  }
+  .metric-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* ── Edition tag ───────────────────────────────────────── */
+  .ed-tag {
+    display: inline-block;
+    background: rgba(77,166,255,0.12); color: var(--sky);
+    border: 1px solid rgba(77,166,255,0.25);
+    border-radius: 3px; padding: 2px 8px;
+    font-family: var(--font-cond); font-size: 12px;
+    font-weight: 700; margin: 2px;
+  }
+
+  /* ── Query box ─────────────────────────────────────────── */
+  .query-box {
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(255,255,255,0.06);
+    border-left: 3px solid var(--sky); border-radius: 4px;
+    padding: 14px 18px; margin-top: 20px;
+    font-family: 'Courier New', monospace; font-size: 12px;
+    color: var(--muted); line-height: 1.7;
+  }
+  .query-box .ql { color: #6699cc; }
+  .query-box .qv { color: #ce9178; }
+  .query-box .qf { color: var(--sky); }
+
+  /* ── Status grid ───────────────────────────────────────── */
+  .status-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .status-card {
+    background: var(--navy2); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px; padding: 20px;
+  }
+  .status-card-top {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+  }
+  .status-name {
+    font-family: var(--font-cond); font-size: 16px;
+    font-weight: 700; letter-spacing: 0.5px;
+  }
+  .status-ok  { color: var(--green); }
+  .status-err { color: var(--red); }
+  .status-row {
+    display: flex; justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    padding: 6px 0;
+    font-family: var(--font-cond); font-size: 13px;
+    color: var(--muted);
+  }
+  .status-row span:last-child { color: var(--white); font-weight: 600; }
+
+  /* ── No data ───────────────────────────────────────────── */
+  .no-data {
+    text-align: center; padding: 40px;
+    font-family: var(--font-cond); font-size: 15px;
+    letter-spacing: 1px; color: var(--muted); text-transform: uppercase;
+  }
+
+  /* ── Home cards ────────────────────────────────────────── */
+  .home-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px; margin-top: 32px;
+  }
+  .cu-card {
+    background: var(--navy2); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 6px; padding: 20px 22px;
+    cursor: pointer; transition: border-color .2s, transform .2s;
+  }
+  .cu-card:hover {
+    border-color: rgba(77,166,255,0.3);
+    transform: translateY(-2px);
+  }
+  .cu-card-num {
+    font-family: var(--font-display); font-size: 48px;
+    color: rgba(255,255,255,0.06); line-height: 1;
+    margin-bottom: -8px;
+  }
+  .cu-card-title {
+    font-family: var(--font-cond); font-size: 16px;
+    font-weight: 700; color: var(--white); margin-bottom: 6px;
+  }
+  .cu-card-desc {
+    font-size: 13px; color: var(--muted); font-style: italic;
+    line-height: 1.5; margin-bottom: 14px;
+  }
+  .cu-card-db {
+    font-family: var(--font-cond); font-size: 11px;
+    font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; padding: 4px 10px;
+    border-radius: 3px; display: inline-block;
+  }
+  .db-mongo { background: rgba(0,200,83,0.12); color: var(--green); }
+  .db-neo4j { background: rgba(77,166,255,0.12); color: var(--sky); }
+  .db-cass  { background: rgba(18,135,168,0.15); color: #1287a8; }
+  .db-pg    { background: rgba(51,102,153,0.2);  color: #6699cc; }
+</style>
+</head>
+<body>
+
+<!-- ── Navbar ─────────────────────────────────────────────── -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <a class="nav-logo" href="#"><span>FIFA</span> DB2</a>
+    <ul class="nav-tabs" id="navTabs">
+      <li><a href="#" data-section="home"  class="active">Inicio</a></li>
+      <li><a href="#" data-section="cu1">CU1</a></li>
+      <li><a href="#" data-section="cu2">CU2</a></li>
+      <li><a href="#" data-section="cu3">CU3</a></li>
+      <li><a href="#" data-section="cu4">CU4</a></li>
+      <li><a href="#" data-section="cu5">CU5</a></li>
+      <li><a href="#" data-section="cu6">CU6</a></li>
+      <li><a href="#" data-section="cu7">CU7</a></li>
+      <li><a href="#" data-section="status">Estado DBs</a></li>
+    </ul>
+    <span class="nav-badge">UADE · DB2</span>
+  </div>
+</nav>
+
+<!-- ── Hero ───────────────────────────────────────────────── -->
+<div class="hero">
+  <div class="hero-inner">
+    <div>
+      <div class="hero-eyebrow">⚽ Trabajo Práctico Obligatorio — Base de Datos II</div>
+      <h1 class="hero-title">MUNDIAL<br>DE FÚTBOL</h1>
+      <p class="hero-sub">Sistema de gestión de datos históricos de los Mundiales FIFA 1930–2022. Arquitectura políglota con 5 bases de datos interconectadas.</p>
+      <div class="hero-stats">
+        <div>
+          <div class="hero-stat-val">{{ stats.ediciones }}</div>
+          <div class="hero-stat-lbl">Ediciones</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">{{ stats.equipos }}</div>
+          <div class="hero-stat-lbl">Selecciones</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">{{ stats.jugadores }}</div>
+          <div class="hero-stat-lbl">Jugadores</div>
+        </div>
+        <div>
+          <div class="hero-stat-val">{{ stats.partidos }}</div>
+          <div class="hero-stat-lbl">Partidos</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-db-pills">
+      <div class="db-pill"><span class="db-dot dot-pg"></span>PostgreSQL — Fuente de verdad</div>
+      <div class="db-pill"><span class="db-dot dot-mongo"></span>MongoDB — Documentos jugadores</div>
+      <div class="db-pill"><span class="db-dot dot-cass"></span>Cassandra — Series históricas</div>
+      <div class="db-pill"><span class="db-dot dot-neo"></span>Neo4j — Grafo copas/finales</div>
+      <div class="db-pill"><span class="db-dot dot-redis"></span>Redis — Caché de rankings</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Main ───────────────────────────────────────────────── -->
+<div class="main">
+
+  <!-- HOME -->
+  <div class="section active" id="sec-home">
+    <div class="home-grid">
+      <div class="cu-card" onclick="navigate('cu1')">
+        <div class="cu-card-num">01</div>
+        <div class="cu-card-title">Goles por jugador</div>
+        <div class="cu-card-desc">¿Cuántos goles ha marcado cada jugador en su carrera mundialista?</div>
+        <span class="cu-card-db db-mongo">MongoDB</span>
+      </div>
+      <div class="cu-card" onclick="navigate('cu2')">
+        <div class="cu-card-num">02</div>
+        <div class="cu-card-title">Selecciones campeonas</div>
+        <div class="cu-card-desc">¿Qué selecciones nacionales han ganado más Copas del Mundo?</div>
+        <span class="cu-card-db db-neo4j">Neo4j</span>
+      </div>
+      <div class="cu-card" onclick="navigate('cu3')">
+        <div class="cu-card-num">03</div>
+        <div class="cu-card-title">Jugadores con tarjetas</div>
+        <div class="cu-card-desc">¿Qué jugadores han recibido más tarjetas amarillas o rojas?</div>
+        <span class="cu-card-db db-cass">Cassandra</span>
+      </div>
+      <div class="cu-card" onclick="navigate('cu4')">
+        <div class="cu-card-num">04</div>
+        <div class="cu-card-title">Goles por edición</div>
+        <div class="cu-card-desc">¿Cuántos goles ha marcado un equipo en cada Mundial?</div>
+        <span class="cu-card-db db-cass">Cassandra</span>
+      </div>
+      <div class="cu-card" onclick="navigate('cu5')">
+        <div class="cu-card-num">05</div>
+        <div class="cu-card-title">Subcampeonas múltiples</div>
+        <div class="cu-card-desc">¿Qué selecciones han sido subcampeonas en múltiples ocasiones?</div>
+        <span class="cu-card-db db-neo4j">Neo4j</span>
+      </div>
+      <div class="cu-card" onclick="navigate('cu6')">
+        <div class="cu-card-num">06</div>
+        <div class="cu-card-title">Goles y expulsados</div>
+        <div class="cu-card-desc">¿Qué jugadores marcaron ≥2 goles Y fueron expulsados?</div>
+        <span class="cu-card-db db-mongo">MongoDB</span>
+      </div>
+      <div class="cu-card" onclick="navigate('cu7')">
+        <div class="cu-card-num">07</div>
+        <div class="cu-card-title">Copas o finales</div>
+        <div class="cu-card-desc">Selecciones con más de 2 Copas O más de 3 finales jugadas.</div>
+        <span class="cu-card-db db-pg">PostgreSQL</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CU1 -->
+  <div class="section" id="sec-cu1">
+    <div class="section-header">
+      <div class="section-eyebrow tag-mongo">MongoDB · Aggregation Pipeline</div>
+      <h2 class="section-title">GOLES POR JUGADOR</h2>
+      <p class="section-desc">¿Cuántos goles ha marcado cada jugador en su carrera mundialista?</p>
+    </div>
+    <div class="controls">
+      <span class="ctrl-label">Mostrar top</span>
+      <div class="ctrl-toggle" id="limiteToggle">
+        <button class="active" data-val="10" onclick="setLimite(10, this)">10</button>
+        <button data-val="15" onclick="setLimite(15, this)">15</button>
+        <button data-val="30" onclick="setLimite(30, this)">30</button>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Ranking goleadores</span></div>
+        <div class="card-body" style="padding:0">
+          <div id="cu1-table"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Comparativa</span></div>
+        <div class="card-body">
+          <div class="chart-wrap" style="height:360px">
+            <canvas id="cu1-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-box">
+      <span class="ql">db</span>.jugadores.<span class="qf">aggregate</span>([<br>
+      &nbsp;&nbsp;{ <span class="ql">$unwind</span>: <span class="qv">"$torneos"</span> },<br>
+      &nbsp;&nbsp;{ <span class="ql">$group</span>: {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;_id: { player_id: <span class="qv">"$player_id"</span>, nombre: <span class="qv">"$nombre"</span>, apellido: <span class="qv">"$apellido"</span> },<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;total_goles:    { <span class="ql">$sum</span>: <span class="qv">"$torneos.goles"</span> },<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;total_partidos: { <span class="ql">$sum</span>: <span class="qv">"$torneos.partidos"</span> },<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;equipos:        { <span class="ql">$addToSet</span>: <span class="qv">"$torneos.equipo"</span> }<br>
+      &nbsp;&nbsp;}},<br>
+      &nbsp;&nbsp;{ <span class="ql">$match</span>: { total_goles: { <span class="ql">$gt</span>: 0 } } },<br>
+      &nbsp;&nbsp;{ <span class="ql">$sort</span>: { total_goles: -1 } },<br>
+      &nbsp;&nbsp;{ <span class="ql">$limit</span>: N }<br>
+      ])
+    </div>
+  </div>
+
+  <!-- CU2 -->
+  <div class="section" id="sec-cu2">
+    <div class="section-header">
+      <div class="section-eyebrow tag-neo4j">Neo4j · Cypher</div>
+      <h2 class="section-title">SELECCIONES CAMPEONAS</h2>
+      <p class="section-desc">¿Qué selecciones nacionales han ganado más Copas del Mundo?</p>
+    </div>
+    <div class="two-col-wide">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Ranking por copas</span></div>
+        <div class="card-body" style="padding:0">
+          <div id="cu2-table"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Distribución</span></div>
+        <div class="card-body">
+          <div class="chart-wrap" style="height:320px">
+            <canvas id="cu2-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-box">
+      <span class="ql">MATCH</span> (e:Equipo)-[:<span class="qf">GANO</span>]->(ed:Edicion)<br>
+      <span class="ql">WITH</span> e.nombre <span class="ql">AS</span> equipo, <span class="ql">COUNT</span>(ed) <span class="ql">AS</span> copas, <span class="ql">COLLECT</span>(ed.anio) <span class="ql">AS</span> anios<br>
+      <span class="ql">RETURN</span> equipo, copas, anios<br>
+      <span class="ql">ORDER BY</span> copas <span class="ql">DESC</span>
+    </div>
+  </div>
+
+  <!-- CU3 -->
+  <div class="section" id="sec-cu3">
+    <div class="section-header">
+      <div class="section-eyebrow tag-cass">Cassandra · CQL</div>
+      <h2 class="section-title">JUGADORES CON TARJETAS</h2>
+      <p class="section-desc">¿Qué jugadores han recibido más tarjetas en los mundiales?</p>
+    </div>
+    <div class="controls">
+      <span class="ctrl-label">Tipo</span>
+      <div class="ctrl-toggle" id="cu3-toggle">
+        <button class="active" onclick="setCU3('amarillas', this)">● Amarillas</button>
+        <button onclick="setCU3('rojas', this)">● Rojas</button>
+        <button onclick="setCU3('total', this)">● Total</button>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Ranking</span></div>
+        <div class="card-body" style="padding:0">
+          <div id="cu3-table"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Comparativa</span></div>
+        <div class="card-body">
+          <div class="chart-wrap" style="height:300px">
+            <canvas id="cu3-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-box" id="cu3-query">
+      <span class="ql">SELECT</span> apellido, nombre, player_id, pais, amarillas<br>
+      <span class="ql">FROM</span> tarjetas_por_jugador
+    </div>
+  </div>
+
+  <!-- CU4 -->
+  <div class="section" id="sec-cu4">
+    <div class="section-header">
+      <div class="section-eyebrow tag-cass">Cassandra · CQL</div>
+      <h2 class="section-title">GOLES POR EDICIÓN</h2>
+      <p class="section-desc">¿Cuántos goles ha marcado un equipo en cada edición del Mundial?</p>
+    </div>
+    <div class="controls">
+      <span class="ctrl-label">País</span>
+      <select class="ctrl-select" id="cu4-select" onchange="loadCU4()">
+        <option>Cargando...</option>
+      </select>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Historial</span></div>
+        <div class="card-body" style="padding:0">
+          <div id="cu4-table"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Evolución histórica</span></div>
+        <div class="card-body">
+          <div class="chart-wrap" style="height:300px">
+            <canvas id="cu4-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-box" id="cu4-query">
+      <span class="ql">SELECT</span> anio, goles <span class="ql">FROM</span> stats_equipo_edicion<br>
+      <span class="ql">WHERE</span> pais = <span class="qv">'Argentina'</span>
+    </div>
+  </div>
+
+  <!-- CU5 -->
+  <div class="section" id="sec-cu5">
+    <div class="section-header">
+      <div class="section-eyebrow tag-neo4j">Neo4j · Cypher</div>
+      <h2 class="section-title">SUBCAMPEONAS MÚLTIPLES</h2>
+      <p class="section-desc">¿Qué selecciones han sido subcampeonas en múltiples ocasiones?</p>
+    </div>
+    <div class="two-col-wide">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Ranking</span></div>
+        <div class="card-body" style="padding:0">
+          <div id="cu5-table"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Veces subcampeón</span></div>
+        <div class="card-body">
+          <div class="chart-wrap" style="height:320px">
+            <canvas id="cu5-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-box">
+      <span class="ql">MATCH</span> (e:Equipo)-[:<span class="qf">FUE_SUBCAMPEON</span>]->(ed:Edicion)<br>
+      <span class="ql">WITH</span> e.nombre <span class="ql">AS</span> equipo, <span class="ql">COUNT</span>(ed) <span class="ql">AS</span> veces, <span class="ql">COLLECT</span>(ed.anio) <span class="ql">AS</span> anios<br>
+      <span class="ql">WHERE</span> veces > 1<br>
+      <span class="ql">RETURN</span> equipo, veces, anios<br>
+      <span class="ql">ORDER BY</span> veces <span class="ql">DESC</span>
+    </div>
+  </div>
+
+  <!-- CU6 -->
+  <div class="section" id="sec-cu6">
+    <div class="section-header">
+      <div class="section-eyebrow tag-mongo">MongoDB · Aggregation Pipeline</div>
+      <h2 class="section-title">GOLES Y EXPULSADOS</h2>
+      <p class="section-desc">¿Qué jugadores marcaron ≥2 goles Y fueron expulsados en algún Mundial?</p>
+    </div>
+    <div class="controls">
+      <span class="ctrl-label">Mínimo de goles</span>
+      <input type="number" class="ctrl-number" id="cu6-min" value="2" min="1" max="20" onchange="loadCU6()">
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">Jugadores</span></div>
+      <div class="card-body" style="padding:0">
+        <div id="cu6-table"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+      </div>
+    </div>
+    <div class="query-box">
+      <span class="ql">db</span>.jugadores.<span class="qf">aggregate</span>([<br>
+      &nbsp;&nbsp;{ <span class="ql">$project</span>: {<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;nombre: 1, apellido: 1,<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;total_goles: { <span class="ql">$sum</span>: <span class="qv">"$torneos.goles"</span> },<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;total_rojas: { <span class="ql">$sum</span>: <span class="qv">"$torneos.rojas"</span> }<br>
+      &nbsp;&nbsp;}},<br>
+      &nbsp;&nbsp;{ <span class="ql">$match</span>: { total_goles: { <span class="ql">$gte</span>: N }, total_rojas: { <span class="ql">$gt</span>: 0 } } },<br>
+      &nbsp;&nbsp;{ <span class="ql">$sort</span>: { total_goles: -1 } }<br>
+      ])
+    </div>
+  </div>
+
+  <!-- CU7 -->
+  <div class="section" id="sec-cu7">
+    <div class="section-header">
+      <div class="section-eyebrow tag-pg">PostgreSQL · SQL</div>
+      <h2 class="section-title">COPAS O FINALES</h2>
+      <p class="section-desc">Selecciones con más de N Copas ganadas O más de M finales jugadas.</p>
+    </div>
+    <div class="controls">
+      <span class="ctrl-label">Copas &gt;</span>
+      <input type="number" class="ctrl-number" id="cu7-copas" value="2" min="1" max="5" onchange="loadCU7()">
+      <span class="ctrl-label">Finales &gt;</span>
+      <input type="number" class="ctrl-number" id="cu7-finales" value="3" min="1" max="10" onchange="loadCU7()">
+    </div>
+    <div class="two-col-wide">
+      <div class="card">
+        <div class="card-header"><span class="card-title">Resultados</span></div>
+        <div class="card-body" style="padding:0">
+          <div id="cu7-table"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Copas vs Finales</span></div>
+        <div class="card-body">
+          <div class="chart-wrap" style="height:300px">
+            <canvas id="cu7-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-box">
+      <span class="ql">WITH</span> stats <span class="ql">AS</span> (<br>
+      &nbsp;&nbsp;<span class="ql">SELECT</span> eq.nombre,<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="ql">COUNT(*) FILTER</span> (<span class="ql">WHERE</span> ed.campeon_id    = eq.id_equipo) <span class="ql">AS</span> copas,<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="ql">COUNT(*) FILTER</span> (<span class="ql">WHERE</span> ed.campeon_id    = eq.id_equipo<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ql">OR</span>  ed.subcampeon_id = eq.id_equipo) <span class="ql">AS</span> finales<br>
+      &nbsp;&nbsp;<span class="ql">FROM</span> equipo eq<br>
+      &nbsp;&nbsp;<span class="ql">JOIN</span> edicion ed <span class="ql">ON</span> ed.campeon_id = eq.id_equipo<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="ql">OR</span> ed.subcampeon_id = eq.id_equipo<br>
+      &nbsp;&nbsp;<span class="ql">GROUP BY</span> eq.id_equipo, eq.nombre<br>
+      )<br>
+      <span class="ql">SELECT</span> nombre, copas, finales <span class="ql">FROM</span> stats<br>
+      <span class="ql">WHERE</span> copas > N <span class="ql">OR</span> finales > M<br>
+      <span class="ql">ORDER BY</span> copas <span class="ql">DESC</span>, finales <span class="ql">DESC</span>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="section" id="sec-status">
+    <div class="section-header">
+      <div class="section-eyebrow">Estado del sistema</div>
+      <h2 class="section-title">BASES DE DATOS</h2>
+      <p class="section-desc">Verificación en tiempo real del estado de las 5 conexiones.</p>
+    </div>
+    <div id="status-grid"><div class="loading"><div class="spinner"></div>Cargando...</div></div>
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ── Charts activos ─────────────────────────────────────────
+const charts = {};
+let cu3Tipo = 'amarillas';
+let cu1Limite = 10;
+
+const CHART_OPTS = {
+  responsive: true, maintainAspectRatio: false,
+  plugins: { legend: { display: false }, tooltip: { backgroundColor: '#112240', titleFont: { family: 'Barlow Condensed', size: 13 }, bodyFont: { family: 'Barlow', size: 12 }, borderColor: 'rgba(255,255,255,0.1)', borderWidth: 1 } },
+  scales: {
+    x: { ticks: { color: '#8a9bb5', font: { family: 'Barlow Condensed', size: 12 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+    y: { ticks: { color: '#8a9bb5', font: { family: 'Barlow Condensed', size: 12 } }, grid: { color: 'rgba(255,255,255,0.04)' } }
+  }
+};
+
+function destroyChart(id) { if (charts[id]) { charts[id].destroy(); delete charts[id]; } }
+
+// ── Navegación ─────────────────────────────────────────────
+function navigate(sec) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tabs a').forEach(a => a.classList.remove('active'));
+  document.getElementById('sec-' + sec).classList.add('active');
+  document.querySelector(`[data-section="${sec}"]`)?.classList.add('active');
+  const loaders = { cu1: loadCU1, cu2: loadCU2, cu3: loadCU3, cu4: loadCU4Init, cu5: loadCU5, cu6: loadCU6, cu7: loadCU7, status: loadStatus };
+  if (loaders[sec]) loaders[sec]();
+}
+
+document.querySelectorAll('.nav-tabs a').forEach(a => {
+  a.addEventListener('click', e => { e.preventDefault(); navigate(a.dataset.section); });
+});
+
+// ── Rank icon ──────────────────────────────────────────────
+function rankClass(i) { return i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : ''; }
+function rankSymbol(i) { return i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : (i + 1); }
+
+// ── CU1 ─────────────────────────────────────────────────────
+function setLimite(v, btn) {
+  cu1Limite = v;
+  document.querySelectorAll('#limiteToggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  loadCU1();
+}
+
+function loadCU1() {
+  document.getElementById('cu1-table').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
+  fetch(`/api/cu1?limite=${cu1Limite}`)
+    .then(r => r.json())
+    .then(data => {
+      const max = data[0]?.goles || 1;
+      let html = '<table class="data-table"><thead><tr><th>#</th><th>Jugador</th><th>País</th><th style="text-align:right">Goles</th></tr></thead><tbody>';
+      data.forEach((r, i) => {
+        html += `<tr><td class="rank ${rankClass(i)}">${rankSymbol(i)}</td><td>${r.jugador}</td><td>${r.equipos.join(', ')}</td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:${(r.goles/max*100).toFixed(1)}%"></div></div><span style="font-family:'Bebas Neue';font-size:18px;color:#4da6ff;min-width:28px;text-align:right">${r.goles}</span></div></td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('cu1-table').innerHTML = html;
+
+      destroyChart('cu1');
+      const ctx = document.getElementById('cu1-chart').getContext('2d');
+      charts['cu1'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.map(r => r.jugador.split(' ').pop()),
+          datasets: [{ data: data.map(r => r.goles), backgroundColor: 'rgba(77,166,255,0.7)', borderColor: '#4da6ff', borderWidth: 1, borderRadius: 3 }]
+        },
+        options: { ...CHART_OPTS, indexAxis: 'y', plugins: { ...CHART_OPTS.plugins, legend: { display: false } } }
+      });
+    });
+}
+
+// ── CU2 ─────────────────────────────────────────────────────
+function loadCU2() {
+  document.getElementById('cu2-table').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
+  fetch('/api/cu2')
+    .then(r => r.json())
+    .then(data => {
+      let html = '<table class="data-table"><thead><tr><th>#</th><th>Selección</th><th style="text-align:right">Copas</th></tr></thead><tbody>';
+      data.forEach((r, i) => {
+        const stars = '★'.repeat(r.copas) + '☆'.repeat(Math.max(0, 5 - r.copas));
+        html += `<tr><td class="rank ${rankClass(i)}">${rankSymbol(i)}</td><td>${r.equipo}</td>
+        <td style="text-align:right"><span style="color:#f5a623;letter-spacing:2px;font-size:16px">${stars}</span> <span style="font-family:'Bebas Neue';font-size:20px;color:#4da6ff">${r.copas}</span></td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('cu2-table').innerHTML = html;
+
+      destroyChart('cu2');
+      const ctx = document.getElementById('cu2-chart').getContext('2d');
+      const colors = ['#4da6ff','#f5a623','#00c853','#e53935','#ab47bc','#26c6da','#ffa726','#66bb6a'];
+      charts['cu2'] = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: data.map(r => r.equipo),
+          datasets: [{ data: data.map(r => r.copas), backgroundColor: colors, borderColor: '#112240', borderWidth: 3, hoverOffset: 8 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'right', labels: { color: '#8a9bb5', font: { family: 'Barlow Condensed', size: 12 }, padding: 12 } }, tooltip: CHART_OPTS.plugins.tooltip } }
+      });
+    });
+}
+
+// ── CU3 ─────────────────────────────────────────────────────
+function setCU3(tipo, btn) {
+  cu3Tipo = tipo;
+  document.querySelectorAll('#cu3-toggle button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const col = tipo === 'total' ? 'amarillas, rojas' : tipo;
+  document.getElementById('cu3-query').innerHTML =
+    `<span class="ql">SELECT</span> apellido, nombre, player_id, pais, ${col}<br>` +
+    `<span class="ql">FROM</span> tarjetas_por_jugador`;
+  loadCU3();
+}
+
+function loadCU3() {
+  document.getElementById('cu3-table').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
+  const color = cu3Tipo === 'amarillas' ? '#fdd835' : cu3Tipo === 'rojas' ? '#e53935' : '#ff9800';
+  fetch(`/api/cu3?tipo=${cu3Tipo}`)
+    .then(r => r.json())
+    .then(data => {
+      const max = data[0]?.tarjetas || 1;
+      let html = '<table class="data-table"><thead><tr><th>#</th><th>Jugador</th><th>País</th><th style="text-align:right">Tarjetas</th></tr></thead><tbody>';
+      data.forEach((r, i) => {
+        html += `<tr><td class="rank ${rankClass(i)}">${rankSymbol(i)}</td><td>${r.jugador}</td><td>${r.pais}</td>
+        <td><div class="bar-wrap"><div class="bar-track"><div class="bar-fill" style="width:${(r.tarjetas/max*100).toFixed(1)}%;background:${color}"></div></div><span style="font-family:'Bebas Neue';font-size:18px;color:${color};min-width:28px;text-align:right">${r.tarjetas}</span></div></td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('cu3-table').innerHTML = html;
+
+      destroyChart('cu3');
+      const ctx = document.getElementById('cu3-chart').getContext('2d');
+      charts['cu3'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.slice(0, 10).map(r => r.jugador.split(' ').pop()),
+          datasets: [{ data: data.slice(0, 10).map(r => r.tarjetas), backgroundColor: color + 'bb', borderColor: color, borderWidth: 1, borderRadius: 3 }]
+        },
+        options: { ...CHART_OPTS, plugins: { ...CHART_OPTS.plugins, legend: { display: false } } }
+      });
+    });
+}
+
+// ── CU4 ─────────────────────────────────────────────────────
+function loadCU4Init() {
+  fetch('/api/cu4/equipos')
+    .then(r => r.json())
+    .then(paises => {
+      const sel = document.getElementById('cu4-select');
+      sel.innerHTML = paises.map(p => `<option value="${p}"${p === 'Argentina' ? ' selected' : ''}>${p}</option>`).join('');
+      loadCU4();
+    });
+}
+
+function loadCU4() {
+  const pais = document.getElementById('cu4-select').value;
+  document.getElementById('cu4-query').innerHTML =
+    `<span class="ql">SELECT</span> anio, goles <span class="ql">FROM</span> stats_equipo_edicion<br>` +
+    `<span class="ql">WHERE</span> pais = <span class="qv">'${pais}'</span>`;
+  document.getElementById('cu4-table').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
+  fetch(`/api/cu4?equipo=${encodeURIComponent(pais)}`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data.length) { document.getElementById('cu4-table').innerHTML = '<div class="no-data">Sin datos</div>'; return; }
+      const total = data.reduce((s, r) => s + r.goles, 0);
+      let html = `<table class="data-table"><thead><tr><th>Año</th><th style="text-align:right">Goles</th></tr></thead><tbody>`;
+      data.forEach(r => {
+        html += `<tr><td style="font-family:'Bebas Neue';font-size:18px;color:#8a9bb5">${r.anio}</td><td class="num-cell">${r.goles}</td></tr>`;
+      });
+      html += `</tbody></table><div style="padding:14px 14px 6px;border-top:1px solid rgba(255,255,255,0.06);font-family:'Barlow Condensed';font-size:13px;color:#8a9bb5">TOTAL <span style="color:#fff;font-size:20px;font-family:'Bebas Neue';margin-left:8px">${total}</span></div>`;
+      document.getElementById('cu4-table').innerHTML = html;
+
+      destroyChart('cu4');
+      const ctx = document.getElementById('cu4-chart').getContext('2d');
+      charts['cu4'] = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: data.map(r => r.anio),
+          datasets: [{ data: data.map(r => r.goles), borderColor: '#00c853', backgroundColor: 'rgba(0,200,83,0.08)', fill: true, tension: 0.3, pointBackgroundColor: '#00c853', pointRadius: 5, pointHoverRadius: 8, borderWidth: 2 }]
+        },
+        options: { ...CHART_OPTS, plugins: { ...CHART_OPTS.plugins, legend: { display: false } } }
+      });
+    });
+}
+
+// ── CU5 ─────────────────────────────────────────────────────
+function loadCU5() {
+  document.getElementById('cu5-table').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
+  fetch('/api/cu5')
+    .then(r => r.json())
+    .then(data => {
+      let html = '<table class="data-table"><thead><tr><th>#</th><th>Selección</th><th>Ediciones</th><th style="text-align:right">Veces</th></tr></thead><tbody>';
+      data.forEach((r, i) => {
+        const tags = r.ediciones.map(a => `<span class="ed-tag">${a}</span>`).join('');
+        html += `<tr><td class="rank ${rankClass(i)}">${rankSymbol(i)}</td><td>${r.equipo}</td><td>${tags}</td><td class="num-cell">${r.veces}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('cu5-table').innerHTML = html;
+
+      destroyChart('cu5');
+      const ctx = document.getElementById('cu5-chart').getContext('2d');
+      charts['cu5'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.map(r => r.equipo),
+          datasets: [{ data: data.map(r => r.veces), backgroundColor: 'rgba(77,166,255,0.5)', borderColor: '#4da6ff', borderWidth: 1, borderRadius: 3 }]
+        },
+        options: { ...CHART_OPTS, plugins: { ...CHART_OPTS.plugins, legend: { display: false } } }
+      });
+    });
+}
+
+// ── CU6 ─────────────────────────────────────────────────────
+function loadCU6() {
+  const min = document.getElementById('cu6-min').value;
+  document.getElementById('cu6-table').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
+  fetch(`/api/cu6?min_goles=${min}`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data.length) { document.getElementById('cu6-table').innerHTML = '<div class="no-data">Ningún jugador cumple ambas condiciones</div>'; return; }
+      let html = '<table class="data-table"><thead><tr><th>#</th><th>Jugador</th><th style="text-align:right">Goles</th><th style="text-align:right">T. Rojas</th></tr></thead><tbody>';
+      data.forEach((r, i) => {
+        html += `<tr><td class="rank ${rankClass(i)}">${rankSymbol(i)}</td><td>${r.jugador}</td><td class="num-cell">${r.goles}</td><td style="text-align:right;font-family:'Bebas Neue';font-size:20px;color:#e53935">${r.rojas}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('cu6-table').innerHTML = html;
+    });
+}
+
+// ── CU7 ─────────────────────────────────────────────────────
+function loadCU7() {
+  const copas   = document.getElementById('cu7-copas').value;
+  const finales = document.getElementById('cu7-finales').value;
+  document.getElementById('cu7-table').innerHTML = '<div class="loading"><div class="spinner"></div>Cargando...</div>';
+  fetch(`/api/cu7?min_copas=${copas}&min_finales=${finales}`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data.length) { document.getElementById('cu7-table').innerHTML = '<div class="no-data">Ninguna selección cumple las condiciones</div>'; return; }
+      let html = '<table class="data-table"><thead><tr><th>#</th><th>Selección</th><th style="text-align:right">Copas</th><th style="text-align:right">Finales</th></tr></thead><tbody>';
+      data.forEach((r, i) => {
+        html += `<tr><td class="rank ${rankClass(i)}">${rankSymbol(i)}</td><td>${r.equipo}</td><td class="num-cell">${r.copas}</td><td style="text-align:right;font-family:'Bebas Neue';font-size:20px;color:#8a9bb5">${r.finales}</td></tr>`;
+      });
+      html += '</tbody></table>';
+      document.getElementById('cu7-table').innerHTML = html;
+
+      destroyChart('cu7');
+      const ctx = document.getElementById('cu7-chart').getContext('2d');
+      charts['cu7'] = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.map(r => r.equipo),
+          datasets: [
+            { label: 'Copas ganadas', data: data.map(r => r.copas), backgroundColor: 'rgba(77,166,255,0.7)', borderColor: '#4da6ff', borderWidth: 1, borderRadius: 3 },
+            { label: 'Finales jugadas', data: data.map(r => r.finales), backgroundColor: 'rgba(245,166,35,0.5)', borderColor: '#f5a623', borderWidth: 1, borderRadius: 3 }
+          ]
+        },
+        options: { ...CHART_OPTS, plugins: { ...CHART_OPTS.plugins, legend: { display: true, labels: { color: '#8a9bb5', font: { family: 'Barlow Condensed', size: 12 } } } } }
+      });
+    });
+}
+
+// ── Status ──────────────────────────────────────────────────
+function loadStatus() {
+  document.getElementById('status-grid').innerHTML = '<div class="loading"><div class="spinner"></div>Verificando conexiones...</div>';
+  fetch('/api/status')
+    .then(r => r.json())
+    .then(data => {
+      const dbs = {
+        postgres:  { name: 'PostgreSQL',  dot: 'dot-pg',    color: '#336699' },
+        mongodb:   { name: 'MongoDB',     dot: 'dot-mongo', color: '#00c853' },
+        cassandra: { name: 'Cassandra',   dot: 'dot-cass',  color: '#1287a8' },
+        neo4j:     { name: 'Neo4j',       dot: 'dot-neo',   color: '#4da6ff' },
+        redis:     { name: 'Redis',       dot: 'dot-redis', color: '#e53935' },
+      };
+      let html = '<div class="status-grid">';
+      for (const [key, meta] of Object.entries(dbs)) {
+        const d = data[key];
+        const ok = d?.ok;
+        html += `<div class="status-card">
+          <div class="status-card-top">
+            <span class="db-dot ${meta.dot}" style="width:10px;height:10px"></span>
+            <span class="status-name">${meta.name}</span>
+            <span style="margin-left:auto;font-family:'Barlow Condensed';font-size:12px;font-weight:700;letter-spacing:1px;color:${ok ? '#00c853' : '#e53935'}">${ok ? '● ONLINE' : '● OFFLINE'}</span>
+          </div>`;
+        if (ok) {
+          if (key === 'postgres' && d.tablas) {
+            for (const [t, n] of Object.entries(d.tablas)) {
+              html += `<div class="status-row"><span>${t}</span><span>${n}</span></div>`;
+            }
+          } else {
+            const info = { mongodb: `${d.jugadores} docs`, cassandra: `${d.filas} filas`, neo4j: `${d.nodos} nodos`, redis: `${d.keys} claves` };
+            html += `<div class="status-row"><span>registros</span><span>${info[key] || '–'}</span></div>`;
+          }
+        } else {
+          html += `<div class="status-row" style="color:#e53935"><span>error</span><span>${d?.error || 'sin conexión'}</span></div>`;
+        }
+        html += `</div>`;
+      }
+      html += '</div>';
+      document.getElementById('status-grid').innerHTML = html;
+    });
+}
+</script>
+</body>
+</html>
